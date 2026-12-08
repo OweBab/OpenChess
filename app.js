@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const PIECES = {
     wK: 'assets/pieces/wK.svg', wQ: 'assets/pieces/wQ.svg', wR: 'assets/pieces/wR.svg', wB: 'assets/pieces/wB.svg', wN: 'assets/pieces/wN.svg', wP: 'assets/pieces/wP.svg',
     bK: 'assets/pieces/bK.svg', bQ: 'assets/pieces/bQ.svg', bR: 'assets/pieces/bR.svg', bB: 'assets/pieces/bB.svg', bN: 'assets/pieces/bN.svg', bP: 'assets/pieces/bP.svg',
@@ -89,7 +89,7 @@
     const pawnDir = byColor === 'w' ? 1 : -1; // white pawns attack "up" board (toward decreasing r? wait)
     // Board orientation: row 0 is black back rank, row 7 is white back rank.
     // White pawns move from row 6 to 5 (dir -1). They attack diagonally -1 row.
-    const pDir = byColor === 'w' ? 1 : -1; // squares that would contain a white pawn attacking (r,c) are (r+1, c±1)
+    const pDir = byColor === 'w' ? 1 : -1; // squares that would contain a white pawn attacking (r,c) are (r+1, c┬▒1)
     for (const dc of [-1,1]) {
       const rr = r + pDir, cc = c + dc;
       if (inside(rr,cc) && board[rr][cc] === byColor + 'P') return true;
@@ -404,8 +404,8 @@
     boardEl.innerHTML = '';
     const status = gameStatus(state);
     let text = '';
-    if (status.type === 'checkmate') text = `Checkmate — ${status.winner === 'w' ? 'White' : 'Black'} wins`;
-    else if (status.type === 'stalemate') text = 'Stalemate — draw';
+    if (status.type === 'checkmate') text = `Checkmate ΓÇö ${status.winner === 'w' ? 'White' : 'Black'} wins`;
+    else if (status.type === 'stalemate') text = 'Stalemate ΓÇö draw';
     else if (status.type === 'check') text = `${state.turn === 'w' ? 'White' : 'Black'} to move (check)`;
     else text = `${state.turn === 'w' ? 'White' : 'Black'} to move`;
     statusEl.textContent = text;
@@ -545,7 +545,7 @@
 
     const renderCaptured = (el, pieces) => {
       el.innerHTML = '';
-      if (!pieces.length) { el.textContent = '—'; return; }
+      if (!pieces.length) { el.textContent = 'ΓÇö'; return; }
       pieces.forEach((p) => {
         const img = document.createElement('img');
         img.src = PIECES[p];
@@ -562,10 +562,10 @@
     materialEl.textContent = mat === 0 ? 'Even' : (mat > 0 ? `White +${mat}` : `Black +${Math.abs(mat)}`);
 
     if (status.type === 'checkmate') {
-      gameBannerEl.textContent = `Checkmate — ${status.winner === 'w' ? 'White' : 'Black'} wins`;
+      gameBannerEl.textContent = `Checkmate ΓÇö ${status.winner === 'w' ? 'White' : 'Black'} wins`;
       gameBannerEl.className = 'game-banner show win';
     } else if (status.type === 'stalemate') {
-      gameBannerEl.textContent = 'Stalemate — Draw';
+      gameBannerEl.textContent = 'Stalemate ΓÇö Draw';
       gameBannerEl.className = 'game-banner show draw';
     } else {
       gameBannerEl.textContent = '';
@@ -715,7 +715,7 @@
   function maybeAiMove() {
     if (state.gameOver) return;
     if (!isAiTurn()) return;
-    statusEl.textContent = 'Computer is thinking…';
+    statusEl.textContent = 'Computer is thinkingΓÇª';
     setTimeout(() => {
       const move = pickAiMove(state);
       if (!move) return;
@@ -1018,5 +1018,10 @@
     return `${rows.join('/')} ${s.turn} ${cast} ${ep} ${s.halfmove} ${s.fullmove}`;
   }
 
+  loadGame();
+  applyTheme();
   render();
+  // Play cinematic on every site load.
+  pendingAiAfterCinematic = isAiTurn() && !state.gameOver;
+  openCinematic();
 })();
