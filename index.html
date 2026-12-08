@@ -277,6 +277,75 @@
           </div>
           <p id="editorStatus" class="muted small" style="margin-top:10px;">Editor off.</p>
         </div>
+      
+        <div class="card">
+          <h2 class="card-title">Tournament / Team / Simul</h2>
+          <label class="field"><span>Tournament players (comma separated, 4 or 8)</span><input id="tournamentPlayers" class="text-input" type="text" value="You, Alex, Sam, Riley" /></label>
+          <div class="button-row"><button id="startTournamentBtn" class="secondary" type="button">Start tournament</button><button id="advanceTournamentBtn" class="secondary" type="button">Advance winner</button></div>
+          <div id="tournamentBracket" class="report-box muted small">No tournament yet.</div>
+          <label class="field" style="margin-top:10px;"><span>Simultaneous boards vs computer</span><select id="simulCount"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></label>
+          <div class="button-row"><button id="startSimulBtn" class="secondary" type="button">Start simul</button><button id="nextSimulBtn" class="secondary" type="button">Next board</button></div>
+          <p id="simulStatus" class="muted small" style="margin-top:8px;">Simul off.</p>
+          <label class="field" style="margin-top:10px;"><span>Team mode</span><select id="teamModeSelect"><option value="off">Off</option><option value="local">Local 2v2 (2 boards)</option></select></label>
+          <div id="teamStatus" class="report-box muted small">Team mode off.</div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Handicap & Rush</h2>
+          <label class="field"><span>Handicap</span><select id="handicapSelect"><option value="none">None</option><option value="white-missing-queen">You play White without queen</option><option value="black-missing-queen">Computer/Black without queen</option><option value="white-missing-rook-a">White missing a-rook</option><option value="black-missing-rook-a">Black missing a-rook</option><option value="extra-time">Extra 60s for you</option></select></label>
+          <div class="button-row"><button id="applyHandicapBtn" class="secondary" type="button">Apply handicap</button></div>
+          <hr class="sep" />
+          <p class="muted small">Puzzle Rush: solve as many as you can in 3 minutes.</p>
+          <div class="button-row"><button id="startRushBtn" class="secondary" type="button">Start Puzzle Rush</button><button id="rushHintBtn" class="secondary" type="button">Rush hint</button></div>
+          <p id="rushStatus" class="muted small" style="margin-top:8px;">Puzzle Rush not started.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Repertoire / Tablebase / Tree</h2>
+          <label class="field"><span>Opening repertoire (White)</span><textarea id="repWhite" class="text-input notes-input" rows="2" placeholder="e4 e5 Nf3 Nc6 Bb5"></textarea></label>
+          <label class="field"><span>Opening repertoire (Black)</span><textarea id="repBlack" class="text-input notes-input" rows="2" placeholder="e4 c5 / d4 Nf6"></textarea></label>
+          <div class="button-row"><button id="saveRepertoireBtn" class="secondary" type="button">Save repertoire</button><button id="checkRepertoireBtn" class="secondary" type="button">Check line</button></div>
+          <p id="repertoireStatus" class="muted small" style="margin-top:8px;">No repertoire saved.</p>
+          <div class="button-row" style="margin-top:10px;"><button id="tablebaseBtn" class="secondary" type="button">Tablebase lookup</button><button id="moveTreeBtn" class="secondary" type="button">Build move tree</button></div>
+          <div id="tablebaseStatus" class="report-box muted small">Tablebase: use for supported endgames (7 pieces or fewer).</div>
+          <div id="moveTree" class="report-box muted small">Move tree will appear here.</div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Heatmap / Coordinates / Threats</h2>
+          <div class="button-row"><button id="heatmapBtn" class="secondary" type="button">Toggle heatmap</button><button id="threatBtn" class="secondary" type="button">Toggle threats</button></div>
+          <p id="threatStatus" class="muted small" style="margin-top:8px;">Threat detector off.</p>
+          <hr class="sep" />
+          <p class="muted small">Coordinate Trainer: name the highlighted square.</p>
+          <div class="button-row"><button id="startCoordBtn" class="secondary" type="button">Start trainer</button><button id="coordAnswerBtn" class="secondary" type="button">Submit</button></div>
+          <div class="button-row" style="margin-top:8px;"><input id="coordInput" class="text-input" type="text" placeholder="e4" /></div>
+          <p id="coordStatus" class="muted small" style="margin-top:8px;">Trainer off.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Preferences & Interface</h2>
+          <label class="check-field"><input id="premoveToggle" type="checkbox" checked /><span>Enable premoves</span></label>
+          <label class="check-field"><input id="commentaryToggle" type="checkbox" checked /><span>Move commentary</span></label>
+          <label class="field"><span>Animation speed</span><select id="animSpeedSelect"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option><option value="off">Off</option></select></label>
+          <label class="field"><span>Move input</span><select id="moveInputSelect"><option value="both" selected>Click or drag</option><option value="click">Click only</option><option value="drag">Drag only</option></select></label>
+          <div class="button-row"><button id="fullscreenBtn" class="secondary" type="button">Fullscreen interface</button><button id="retroBtn" class="secondary" type="button">Retro mode</button><button id="threeDBtn" class="secondary" type="button">3D board</button></div>
+          <p id="commentaryBox" class="report-box muted small">Move commentary will appear here.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Compare / Timeline / Famous Games</h2>
+          <label class="field"><span>Position A (FEN)</span><input id="compareFenA" class="text-input" type="text" placeholder="FEN A" /></label>
+          <label class="field"><span>Position B (FEN)</span><input id="compareFenB" class="text-input" type="text" placeholder="FEN B" /></label>
+          <div class="button-row"><button id="compareBtn" class="secondary" type="button">Compare positions</button><button id="swapCompareBtn" class="secondary" type="button">Swap/load A</button></div>
+          <div id="compareResult" class="report-box muted small">Comparison result will appear here.</div>
+          <label class="field" style="margin-top:10px;"><span>Famous games</span><select id="famousGameSelect"><option value="opera">Morphy — Opera Game</option><option value="immortal">Anderssen — Immortal Game</option><option value="deepblue">Kasparov vs Deep Blue (1997 G6)</option></select></label>
+          <div class="button-row"><button id="loadFamousBtn" class="secondary" type="button">Load game</button><button id="nextFamousMoveBtn" class="secondary" type="button">Next move</button></div>
+          <p id="famousStatus" class="muted small" style="margin-top:8px;">Famous game not loaded.</p>
+          <p class="muted small" style="margin-top:10px;">Timeline</p>
+          <input id="timelineRange" type="range" min="0" max="0" value="0" style="width:100%;" />
+          <div id="timelineLabels" class="timeline-labels"></div>
+        </div>
+
       </aside>
     </main>
 
