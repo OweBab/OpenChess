@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="appRoot">
     <header class="topbar">
       <div>
         <p class="brand"><span class="brand-mark">♞</span> OpenChess</p>
@@ -25,50 +25,60 @@
       </div>
     </header>
 
-    <main class="layout">
+    <main class="layout" id="mainLayout">
       <section class="board-panel">
         <div class="status-row">
           <p id="status" class="status">White to move</p>
           <p id="modeLabel" class="mode-label">Mode: Play a friend</p>
         </div>
+        <div class="clock-row">
+          <div class="clock" id="blackClockWrap"><span class="clock-label">Black</span><span id="blackClock" class="clock-time">10:00</span></div>
+          <div class="clock" id="whiteClockWrap"><span class="clock-label">White</span><span id="whiteClock" class="clock-time">10:00</span></div>
+        </div>
         <div class="board-wrap">
           <div id="board" class="board" aria-label="Chess board" role="grid"></div>
+          <svg id="arrowLayer" class="arrow-layer" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
           <div id="gameBanner" class="game-banner" aria-live="polite"></div>
         </div>
-        <p class="hint">Click or drag a piece to move. Use Hint for a suggested move. Your game saves automatically.</p>
+        <p class="hint">Click or drag to move. Right-drag to draw arrows, right-click to highlight squares. Use Hint/Analysis for suggestions. Game saves automatically.</p>
+        <div class="analysis-bar card compact">
+          <div class="analysis-top"><span class="card-title inline-title">Engine / Analysis</span><span id="engineStatus" class="muted small">Built-in engine ready</span></div>
+          <div class="eval-row"><div class="eval-track"><div id="evalFill" class="eval-fill"></div></div><span id="evalScore" class="eval-score">0.0</span></div>
+          <p id="bestMoveText" class="muted small" style="margin:8px 0 0;">Best move: —</p>
+          <p id="openingName" class="muted small" style="margin:4px 0 0;">Opening: Starting Position</p>
+          <div class="button-row" style="margin-top:10px;">
+            <button id="analyzeBtn" class="secondary" type="button">Analyze position</button>
+            <button id="toggleAnalysisBoardBtn" class="secondary" type="button">Analysis board</button>
+            <button id="postGameBtn" class="secondary" type="button">Post-game report</button>
+          </div>
+        </div>
       </section>
 
       <aside class="side">
         <div class="card">
           <h2 class="card-title">Game</h2>
-          <label class="field">
-            <span>Mode</span>
+          <label class="field"><span>Mode</span>
             <select id="modeSelect">
               <option value="local">Play a friend (same device)</option>
               <option value="ai-white">Play vs computer (you are White)</option>
               <option value="ai-black">Play vs computer (you are Black)</option>
             </select>
           </label>
-          <label class="field" id="difficultyWrap">
-            <span>Computer level</span>
+          <label class="field" id="difficultyWrap"><span>Computer level</span>
             <select id="difficultySelect">
               <option value="1">Easy</option>
               <option value="2" selected>Normal</option>
               <option value="3">Hard</option>
             </select>
           </label>
-          <label class="field">
-            <span>Board theme</span>
-            <select id="themeSelect">
-              <option value="wood" selected>Wood</option>
-              <option value="classic">Classic</option>
-              <option value="green">Green</option>
-              <option value="slate">Slate</option>
+          <label class="field"><span>Variant</span>
+            <select id="variantSelect">
+              <option value="standard" selected>Standard</option>
+              <option value="chess960">Chess960 (Fischer Random)</option>
+              <option value="koth">King of the Hill</option>
+              <option value="threecheck">Three-Check</option>
+              <option value="atomic">Atomic</option>
             </select>
-          </label>
-          <label class="check-field">
-            <input id="soundToggle" type="checkbox" checked />
-            <span>Sound effects</span>
           </label>
           <div class="button-row">
             <button id="undoBtn" class="secondary" type="button">Undo</button>
@@ -76,35 +86,196 @@
             <button id="copyFenBtn" class="secondary" type="button">Copy FEN</button>
             <button id="copyPgnBtn" class="secondary" type="button">Copy PGN</button>
           </div>
-          <label class="field" style="margin-top:14px;">
-            <span>Load position (FEN)</span>
+          <label class="field" style="margin-top:14px;"><span>Load position (FEN)</span>
             <input id="fenInput" class="text-input" type="text" placeholder="Paste FEN and press Enter" />
           </label>
         </div>
 
         <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">Moves</h2>
-            <span id="moveCount" class="muted">0 moves</span>
+          <h2 class="card-title">Clock</h2>
+          <label class="field"><span>Time control</span>
+            <select id="timeControlSelect">
+              <option value="none">No clock</option>
+              <option value="60|0">Bullet 1+0</option>
+              <option value="180|2">Blitz 3+2</option>
+              <option value="300|0">Blitz 5+0</option>
+              <option value="600|5" selected>Rapid 10+5</option>
+              <option value="1800|0">Classical 30+0</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          <div id="customTimeWrap" class="field" style="display:none;">
+            <span>Custom (minutes / increment seconds)</span>
+            <div class="button-row">
+              <input id="customMinutes" class="text-input" type="number" min="1" max="180" value="10" />
+              <input id="customIncrement" class="text-input" type="number" min="0" max="60" value="0" />
+            </div>
           </div>
+          <div class="button-row">
+            <button id="applyTimeBtn" class="secondary" type="button">Apply time</button>
+            <button id="pauseClockBtn" class="secondary" type="button">Pause clock</button>
+          </div>
+          <p id="clockStatus" class="muted small" style="margin:10px 0 0;">Clock ready.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Moves</h2><span id="moveCount" class="muted">0 moves</span></div>
           <ol id="moveList" class="move-list" aria-live="polite"></ol>
         </div>
 
         <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">Captured</h2>
-            <span id="material" class="muted small"></span>
-          </div>
+          <div class="card-head"><h2 class="card-title">Captured</h2><span id="material" class="muted small"></span></div>
           <div class="captured">
-            <div>
-              <p class="muted small">By White</p>
-              <p id="capturedByWhite" class="captured-pieces">—</p>
-            </div>
-            <div>
-              <p class="muted small">By Black</p>
-              <p id="capturedByBlack" class="captured-pieces">—</p>
-            </div>
+            <div><p class="muted small">By White</p><p id="capturedByWhite" class="captured-pieces">—</p></div>
+            <div><p class="muted small">By Black</p><p id="capturedByBlack" class="captured-pieces">—</p></div>
           </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Display & Layout</h2>
+          <label class="field"><span>Layout</span>
+            <select id="layoutSelect">
+              <option value="classic" selected>Classic</option>
+              <option value="minimal">Minimal</option>
+              <option value="tournament">Tournament</option>
+              <option value="analysis">Analysis</option>
+            </select>
+          </label>
+          <label class="field"><span>Piece set</span>
+            <select id="pieceSetSelect">
+              <option value="cburnett" selected>Classic (SVG)</option>
+              <option value="unicode">Unicode</option>
+              <option value="alpha">Alpha (letters)</option>
+            </select>
+          </label>
+          <label class="field"><span>Board theme</span>
+            <select id="themeSelect">
+              <option value="wood" selected>Wood</option>
+              <option value="classic">Classic</option>
+              <option value="green">Green</option>
+              <option value="slate">Slate</option>
+              <option value="blue">Blue</option>
+              <option value="rose">Rose</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          <div id="customBoardWrap" class="button-row" style="display:none; margin-bottom:14px;">
+            <label class="color-field"><span>Light</span><input id="lightColor" type="color" value="#f0dcc4"></label>
+            <label class="color-field"><span>Dark</span><input id="darkColor" type="color" value="#b58863"></label>
+          </div>
+          <label class="check-field"><input id="soundToggle" type="checkbox" checked /><span>Sound effects</span></label>
+          <label class="check-field"><input id="blindfoldToggle" type="checkbox" /><span>Blindfold mode (hide pieces)</span></label>
+          <label class="check-field"><input id="coordsToggle" type="checkbox" checked /><span>Show coordinates</span></label>
+          <label class="field"><span>Startup cinematic scene</span>
+            <select id="cinematicSceneSelect">
+              <option value="random" selected>Random (every load)</option>
+              <option value="0">The Opening Move</option>
+              <option value="1">The Scholar's Strike</option>
+              <option value="2">King's Gambit</option>
+              <option value="3">Queen's Gambit</option>
+              <option value="4">Castle to Safety</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Analysis & Tools</h2>
+          <label class="check-field"><input id="autoAnalyzeToggle" type="checkbox" /><span>Live best-move arrows</span></label>
+          <div class="button-row">
+            <button id="copyPgnAnnotatedBtn" class="secondary" type="button">Copy annotated PGN</button>
+            <button id="clearArrowsBtn" class="secondary" type="button">Clear arrows</button>
+          </div>
+          <label class="field" style="margin-top:12px;"><span>Position notes</span>
+            <textarea id="positionNotes" class="text-input notes-input" rows="3" placeholder="Add notes for this position..."></textarea>
+          </label>
+          <p class="muted small">Analysis board lets you try moves without affecting the real game. Right-drag draws arrows; right-click highlights squares.</p>
+          <div id="postGameReport" class="report-box muted small">No post-game report yet.</div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Daily Puzzle</h2>
+          <p id="puzzleMeta" class="muted small">A new tactical puzzle every day.</p>
+          <p id="puzzlePrompt" class="puzzle-prompt">Load today's puzzle to begin.</p>
+          <div class="button-row">
+            <button id="loadPuzzleBtn" class="secondary" type="button">Load daily puzzle</button>
+            <button id="puzzleHintBtn" class="secondary" type="button">Puzzle hint</button>
+            <button id="resetPuzzleBtn" class="secondary" type="button">Reset puzzle</button>
+          </div>
+          <p id="puzzleStatus" class="muted small" style="margin-top:10px;">Streak: 0</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Training Academy</h2>
+          <label class="field"><span>Lesson</span>
+            <select id="lessonSelect">
+              <option value="mate1">Checkmate in 1</option>
+              <option value="fork">Tactics: Knight fork</option>
+              <option value="pin">Tactics: Pin</option>
+              <option value="endgame">Endgame: King & pawn</option>
+              <option value="opening">Opening principles</option>
+            </select>
+          </label>
+          <p id="lessonText" class="muted small">Choose a lesson and press Load lesson.</p>
+          <div class="button-row">
+            <button id="loadLessonBtn" class="secondary" type="button">Load lesson</button>
+            <button id="lessonHintBtn" class="secondary" type="button">Lesson hint</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Personal Stats</h2>
+          <div id="statsGrid" class="stats-grid"></div>
+          <p id="ratingText" class="muted small" style="margin-top:10px;">Local rating: 1200</p>
+          <div class="button-row" style="margin-top:10px;">
+            <button id="resetStatsBtn" class="secondary" type="button">Reset stats</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Game Library</h2>
+          <label class="field"><span>Save current game as</span>
+            <input id="saveGameName" class="text-input" type="text" placeholder="My game name" />
+          </label>
+          <div class="button-row">
+            <button id="saveGameBtn" class="secondary" type="button">Save game</button>
+            <button id="exportLibraryBtn" class="secondary" type="button">Export library</button>
+          </div>
+          <label class="field" style="margin-top:12px;"><span>Saved games</span>
+            <select id="savedGamesSelect"></select>
+          </label>
+          <div class="button-row">
+            <button id="loadSavedGameBtn" class="secondary" type="button">Load</button>
+            <button id="deleteSavedGameBtn" class="secondary" type="button">Delete</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Position / Puzzle Editor</h2>
+          <p class="muted small" style="margin-bottom:10px;">Build a custom position: select a piece, click squares to place/remove, then apply.</p>
+          <div class="editor-pieces" id="editorPieces">
+            <button type="button" class="editor-piece-btn" data-piece="wK">♔</button>
+            <button type="button" class="editor-piece-btn" data-piece="wQ">♕</button>
+            <button type="button" class="editor-piece-btn" data-piece="wR">♖</button>
+            <button type="button" class="editor-piece-btn" data-piece="wB">♗</button>
+            <button type="button" class="editor-piece-btn" data-piece="wN">♘</button>
+            <button type="button" class="editor-piece-btn" data-piece="wP">♙</button>
+            <button type="button" class="editor-piece-btn" data-piece="bK">♚</button>
+            <button type="button" class="editor-piece-btn" data-piece="bQ">♛</button>
+            <button type="button" class="editor-piece-btn" data-piece="bR">♜</button>
+            <button type="button" class="editor-piece-btn" data-piece="bB">♝</button>
+            <button type="button" class="editor-piece-btn" data-piece="bN">♞</button>
+            <button type="button" class="editor-piece-btn" data-piece="bP">♟</button>
+            <button type="button" class="editor-piece-btn" data-piece="">Erase</button>
+          </div>
+          <label class="field"><span>Editor turn</span>
+            <select id="editorTurnSelect"><option value="w">White to move</option><option value="b">Black to move</option></select>
+          </label>
+          <div class="button-row">
+            <button id="enterEditorBtn" class="secondary" type="button">Enter editor</button>
+            <button id="applyEditorBtn" class="secondary" type="button">Apply position</button>
+            <button id="clearBoardBtn" class="secondary" type="button">Clear board</button>
+          </div>
+          <p id="editorStatus" class="muted small" style="margin-top:10px;">Editor off.</p>
         </div>
       </aside>
     </main>
@@ -118,13 +289,17 @@
     <div class="cinematic-bg"></div>
     <div class="cinematic-stage">
       <p class="cinematic-kicker">OpenChess Presents</p>
-      <h2 class="cinematic-title">The Opening Move</h2>
-      <p class="cinematic-sub">A game begins with one decision.</p>
+      <h2 id="cinematicTitle" class="cinematic-title">The Opening Move</h2>
+      <p id="cinematicSub" class="cinematic-sub">A game begins with one decision.</p>
       <div class="cinematic-board-wrap">
         <div id="cinematicBoard" class="cinematic-board"></div>
       </div>
+      <p id="cinematicSceneLabel" class="cinematic-scene-label"></p>
+      <p id="cinematicFinale" class="cinematic-finale"></p>
       <div class="cinematic-controls">
-        <button id="cinematicReplay" class="primary" type="button">Replay scene</button>
+        <button id="cinematicPrev" class="ghost cinematic-ghost" type="button">Previous</button>
+        <button id="cinematicReplay" class="primary" type="button">Replay</button>
+        <button id="cinematicNext" class="ghost cinematic-ghost" type="button">Next scene</button>
         <button id="cinematicClose" class="ghost cinematic-ghost" type="button">Close</button>
       </div>
     </div>
