@@ -13,6 +13,7 @@
   const capturedByWhiteEl = document.getElementById('capturedByWhite');
   const capturedByBlackEl = document.getElementById('capturedByBlack');
   const materialEl = document.getElementById('material');
+  const gameBannerEl = document.getElementById('gameBanner');
   const modeSelect = document.getElementById('modeSelect');
   const difficultySelect = document.getElementById('difficultySelect');
   const difficultyWrap = document.getElementById('difficultyWrap');
@@ -24,6 +25,7 @@
   let historyStack = []; // for undo
   let pendingPromotion = null;
   let animateTo = null;
+  let animateCapture = false;
 
   function createInitialState() {
     return {
@@ -421,8 +423,10 @@
         sq.setAttribute('aria-label', squareName(r,c));
 
         if (selected && selected.r === r && selected.c === c) sq.classList.add('selected');
-        if (state.lastMove && ((state.lastMove.from.r === r && state.lastMove.from.c === c) || (state.lastMove.to.r === r && state.lastMove.to.c === c))) sq.classList.add('last-move');
+        if (state.lastMove && (state.lastMove.from.r === r && state.lastMove.from.c === c)) sq.classList.add('last-move', 'last-from');
+        if (state.lastMove && (state.lastMove.to.r === r && state.lastMove.to.c === c)) sq.classList.add('last-move', 'last-to');
         if (kingInCheck && kingInCheck.r === r && kingInCheck.c === c) sq.classList.add('in-check');
+        if (animateTo && animateTo.r === r && animateTo.c === c && animateCapture) sq.classList.add('capture-hit');
 
         // coordinates
         const showRank = vc === 0;
@@ -498,7 +502,19 @@
     const mat = materialBalance(state);
     materialEl.textContent = mat === 0 ? 'Even' : (mat > 0 ? `White +${mat}` : `Black +${Math.abs(mat)}`);
 
+    if (status.type === 'checkmate') {
+      gameBannerEl.textContent = `Checkmate — ${status.winner === 'w' ? 'White' : 'Black'} wins`;
+      gameBannerEl.className = 'game-banner show win';
+    } else if (status.type === 'stalemate') {
+      gameBannerEl.textContent = 'Stalemate — Draw';
+      gameBannerEl.className = 'game-banner show draw';
+    } else {
+      gameBannerEl.textContent = '';
+      gameBannerEl.className = 'game-banner';
+    }
+
     animateTo = null;
+    animateCapture = false;
   }
 
   function materialBalance(s) {
@@ -545,12 +561,14 @@
 
   function playMove(move) {
     historyStack.push(cloneState(state));
+    const wasCapture = !!(move.capture || move.enPassant);
     state = makeMove(state, move);
     const status = gameStatus(state);
     if (status.type === 'checkmate' || status.type === 'stalemate') state.gameOver = status;
     selected = null;
     legalForSelected = [];
     animateTo = { r: move.to.r, c: move.to.c };
+    animateCapture = wasCapture;
     render();
     maybeAiMove();
   }
@@ -569,6 +587,7 @@
       selected = null;
       legalForSelected = [];
       animateTo = { r: move.to.r, c: move.to.c };
+      animateCapture = !!(move.capture || move.enPassant);
       render();
     }, 180);
   }
