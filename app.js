@@ -909,6 +909,7 @@
     }, delay + 200);
   }
 
+  let pendingAiAfterCinematic = false;
   function openCinematic() {
     cinematicOverlay.classList.add('show');
     cinematicOverlay.setAttribute('aria-hidden', 'false');
@@ -918,6 +919,10 @@
     cinematicOverlay.classList.remove('show');
     cinematicOverlay.setAttribute('aria-hidden', 'true');
     clearCinematicTimers();
+    if (pendingAiAfterCinematic) {
+      pendingAiAfterCinematic = false;
+      maybeAiMove();
+    }
   }
 
   cinematicBtn.addEventListener('click', openCinematic);
