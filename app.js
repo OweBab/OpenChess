@@ -32,6 +32,7 @@
   let suppressClick = false;
   let hintMove = null;
   let dragDidMove = false;
+  let animateEntrance = true;
 
   function createInitialState() {
     return {
@@ -432,7 +433,12 @@
         if (state.lastMove && (state.lastMove.from.r === r && state.lastMove.from.c === c)) sq.classList.add('last-move', 'last-from');
         if (state.lastMove && (state.lastMove.to.r === r && state.lastMove.to.c === c)) sq.classList.add('last-move', 'last-to');
         if (kingInCheck && kingInCheck.r === r && kingInCheck.c === c) sq.classList.add('in-check');
-        if (animateTo && animateTo.r === r && animateTo.c === c && animateCapture) sq.classList.add('capture-hit');
+        if (animateTo && animateTo.r === r && animateTo.c === c && animateCapture) {
+          sq.classList.add('capture-hit');
+          const burst = document.createElement('span');
+          burst.className = 'capture-burst';
+          sq.appendChild(burst);
+        }
         if (hintMove && hintMove.from.r === r && hintMove.from.c === c) sq.classList.add('hint-from');
         if (hintMove && hintMove.to.r === r && hintMove.to.c === c) sq.classList.add('hint-to');
 
@@ -543,20 +549,21 @@
     moveListEl.scrollTop = moveListEl.scrollHeight;
     moveCountEl.textContent = `${state.moves.length} move${state.moves.length === 1 ? '' : 's'}`;
 
-    const renderCaptured = (el, pieces) => {
+    const renderCaptured = (el, pieces, popLast) => {
       el.innerHTML = '';
-      if (!pieces.length) { el.textContent = 'ΓÇö'; return; }
-      pieces.forEach((p) => {
+      if (!pieces.length) { el.textContent = '—'; return; }
+      pieces.forEach((p, idx) => {
         const img = document.createElement('img');
         img.src = PIECES[p];
         img.alt = p;
-        img.className = 'captured-img';
+        img.className = 'captured-img' + (popLast && idx === pieces.length - 1 ? ' pop' : '');
         img.draggable = false;
         el.appendChild(img);
       });
     };
-    renderCaptured(capturedByWhiteEl, state.capturedByWhite);
-    renderCaptured(capturedByBlackEl, state.capturedByBlack);
+    const wasCaptureAnim = !!animateCapture;
+    renderCaptured(capturedByWhiteEl, state.capturedByWhite, wasCaptureAnim && state.turn === 'b');
+    renderCaptured(capturedByBlackEl, state.capturedByBlack, wasCaptureAnim && state.turn === 'w');
 
     const mat = materialBalance(state);
     materialEl.textContent = mat === 0 ? 'Even' : (mat > 0 ? `White +${mat}` : `Black +${Math.abs(mat)}`);

@@ -410,3 +410,63 @@ select {
 .square.hint-from { box-shadow: inset 0 0 0 999px rgba(47, 107, 79, 0.28); }
 .square.hint-to { animation: hintPulse 0.9s ease-in-out 2; }
 .square.hint-to .dot, .square.hint-to .capture-ring { background: rgba(47,107,79,0.35); }
+@keyframes pieceEnterBoard {
+  0% { opacity: 0; transform: translateY(-18px) scale(0.7); }
+  70% { opacity: 1; transform: translateY(3px) scale(1.05); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.piece.enter { animation: pieceEnterBoard 360ms cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes boardShake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+.board.shake { animation: boardShake 260ms ease-in-out; }
+
+@keyframes captureBurst {
+  0% { transform: scale(0.2); opacity: 0.9; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.capture-burst {
+  position: absolute;
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 214, 120, 0.9);
+  background: radial-gradient(circle, rgba(255,235,170,0.55) 0%, rgba(255,214,120,0.0) 70%);
+  pointer-events: none;
+  z-index: 2;
+  animation: captureBurst 420ms ease-out forwards;
+}
+
+@keyframes squareHover {
+  0% { box-shadow: inset 0 0 0 999px rgba(255,255,255,0.0); }
+  100% { box-shadow: inset 0 0 0 999px rgba(255,255,255,0.08); }
+}
+.square:hover { filter: brightness(1.02); }
+.piece:hover { transform: translateY(-2px) scale(1.02); }
+
+@keyframes capturedPop {
+  0% { transform: scale(0.2) translateY(-8px); opacity: 0; }
+  70% { transform: scale(1.15) translateY(0); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.captured-img.pop { animation: capturedPop 260ms ease-out; }
+
+@keyframes bannerWin {
+  0% { transform: translateX(-50%) translateY(-10px) scale(0.96); }
+  40% { transform: translateX(-50%) translateY(0) scale(1.06); }
+  100% { transform: translateX(-50%) translateY(0) scale(1); }
+}
+.game-banner.show.win { animation: bannerWin 420ms ease-out; }
+
+@keyframes softFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.brand-mark { display:inline-block; animation: softFloat 2.8s ease-in-out infinite; }
+
+.square.last-move.last-to { box-shadow: inset 0 0 0 999px rgba(246, 235, 97, 0.32); }
