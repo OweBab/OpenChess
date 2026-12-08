@@ -1532,14 +1532,7 @@
     return `${rows.join('/')} ${s.turn} ${cast} ${ep} ${s.halfmove} ${s.fullmove}`;
   }
 
-  loadGame();
-  applyTheme();
-  render();
-  // Play cinematic on every site load.
-  pendingAiAfterCinematic = isAiTurn() && !state.gameOver;
-  openCinematic();
-
-  // ===== 20 more features =====
+// ===== 20 more features =====
   const tournamentPlayersInput=document.getElementById('tournamentPlayers');
   const startTournamentBtn=document.getElementById('startTournamentBtn');
   const advanceTournamentBtn=document.getElementById('advanceTournamentBtn');
