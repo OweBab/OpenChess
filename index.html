@@ -19,6 +19,7 @@
         <p class="tag">Play chess in your browser. Free. No sign-up.</p>
       </div>
       <div class="top-actions">
+        <button id="cinematicBtn" class="ghost" type="button">Cinematic scene</button>
         <button id="flipBtn" class="ghost" type="button">Flip board</button>
         <button id="resetBtn" class="primary" type="button">New game</button>
       </div>
@@ -110,6 +111,22 @@
     <footer class="footer">
       <p>OpenChess runs entirely in your browser. No account, no server, no tracking.</p>
     </footer>
+  </div>
+
+  <div id="cinematicOverlay" class="cinematic" aria-hidden="true">
+    <div class="cinematic-bg"></div>
+    <div class="cinematic-stage">
+      <p class="cinematic-kicker">OpenChess Presents</p>
+      <h2 class="cinematic-title">The Opening Move</h2>
+      <p class="cinematic-sub">A game begins with one decision.</p>
+      <div class="cinematic-board-wrap">
+        <div id="cinematicBoard" class="cinematic-board"></div>
+      </div>
+      <div class="cinematic-controls">
+        <button id="cinematicReplay" class="primary" type="button">Replay scene</button>
+        <button id="cinematicClose" class="ghost cinematic-ghost" type="button">Close</button>
+      </div>
+    </div>
   </div>
 
   <div id="promoModal" class="modal" aria-hidden="true">

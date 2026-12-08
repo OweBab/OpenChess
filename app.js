@@ -691,7 +691,116 @@
     maybeAiMove();
   });
 
-  modeSelect.addEventListener('change', () => { resetGame(); });
+  // --- Cinematic scene ---
+  const cinematicBtn = document.getElementById('cinematicBtn');
+  const cinematicOverlay = document.getElementById('cinematicOverlay');
+  const cinematicBoard = document.getElementById('cinematicBoard');
+  const cinematicReplay = document.getElementById('cinematicReplay');
+  const cinematicClose = document.getElementById('cinematicClose');
+  let cinematicTimers = [];
+
+  function clearCinematicTimers() { cinematicTimers.forEach(clearTimeout); cinematicTimers = []; }
+  function cLater(fn, ms) { cinematicTimers.push(setTimeout(fn, ms)); }
+
+  function renderCinematicBoard(position) {
+    cinematicBoard.innerHTML = '';
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const sq = document.createElement('div');
+        sq.className = 'csq ' + ((r+c)%2===0 ? 'l' : 'd');
+        sq.dataset.r = String(r); sq.dataset.c = String(c);
+        const p = position[r][c];
+        if (p) {
+          const img = document.createElement('img');
+          img.src = PIECES[p]; img.alt = p; img.draggable = false;
+          sq.appendChild(img);
+        }
+        cinematicBoard.appendChild(sq);
+      }
+    }
+  }
+
+  function getCinematicSq(r,c){ return cinematicBoard.querySelector(`.csq[data-r="${r}"][data-c="${c}"]`); }
+
+  function animateCinematicMove(from, to) {
+    const fromSq = getCinematicSq(from.r, from.c);
+    const toSq = getCinematicSq(to.r, to.c);
+    if (!fromSq || !toSq) return;
+    const img = fromSq.querySelector('img');
+    if (!img) return;
+    // compute delta
+    const boardRect = cinematicBoard.getBoundingClientRect();
+    const fromRect = fromSq.getBoundingClientRect();
+    const toRect = toSq.getBoundingClientRect();
+    const mx = ((toRect.left - fromRect.left) / fromRect.width) * 100;
+    const my = ((toRect.top - fromRect.top) / fromRect.height) * 100;
+    img.style.setProperty('--mx', mx + '%');
+    img.style.setProperty('--my', my + '%');
+    img.classList.add('cpiece-move');
+    fromSq.classList.add('glow');
+    cLater(() => {
+      toSq.innerHTML = '';
+      img.classList.remove('cpiece-move');
+      img.style.removeProperty('--mx'); img.style.removeProperty('--my');
+      toSq.appendChild(img);
+      toSq.classList.add('glow');
+    }, 700);
+  }
+
+  function playCinematic() {
+    clearCinematicTimers();
+    const pos = createInitialState().board.map(row => row.slice());
+    renderCinematicBoard(pos);
+    // stagger piece entrance
+    cinematicBoard.querySelectorAll('img').forEach((img, i) => {
+      img.classList.add('cpiece-enter');
+      img.style.animationDelay = (i * 18) + 'ms';
+    });
+
+    const moves = [
+      {from:{r:6,c:4}, to:{r:4,c:4}}, // e4
+      {from:{r:1,c:4}, to:{r:3,c:4}}, // e5
+      {from:{r:7,c:6}, to:{r:5,c:5}}, // Nf3
+      {from:{r:0,c:1}, to:{r:2,c:2}}, // Nc6
+      {from:{r:7,c:5}, to:{r:4,c:2}}, // Bc4
+    ];
+
+    let delay = 1400;
+    moves.forEach((m) => {
+      cLater(() => {
+        // clear glows
+        cinematicBoard.querySelectorAll('.glow').forEach(el => el.classList.remove('glow'));
+        animateCinematicMove(m.from, m.to);
+        // update position model
+        pos[m.to.r][m.to.c] = pos[m.from.r][m.from.c];
+        pos[m.from.r][m.from.c] = null;
+        playSound('move');
+      }, delay);
+      delay += 1100;
+    });
+
+    cLater(() => {
+      cinematicBoard.querySelectorAll('.glow').forEach(el => el.classList.remove('glow'));
+      playSound('check');
+    }, delay + 200);
+  }
+
+  function openCinematic() {
+    cinematicOverlay.classList.add('show');
+    cinematicOverlay.setAttribute('aria-hidden', 'false');
+    playCinematic();
+  }
+  function closeCinematic() {
+    cinematicOverlay.classList.remove('show');
+    cinematicOverlay.setAttribute('aria-hidden', 'true');
+    clearCinematicTimers();
+  }
+
+  cinematicBtn.addEventListener('click', openCinematic);
+  cinematicReplay.addEventListener('click', playCinematic);
+  cinematicClose.addEventListener('click', closeCinematic);
+  cinematicOverlay.addEventListener('click', (e) => { if (e.target === cinematicOverlay) closeCinematic(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCinematic(); });
   themeSelect.addEventListener('change', applyTheme);
 
   function toPGN(s) {
