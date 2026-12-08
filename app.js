@@ -31,6 +31,7 @@
   let animateCapture = false;
   let suppressClick = false;
   let hintMove = null;
+  let dragDidMove = false;
 
   function createInitialState() {
     return {
@@ -475,6 +476,7 @@
           img.addEventListener('dragstart', (e) => {
             if (!canDrag) { e.preventDefault(); return; }
             hintMove = null;
+            dragDidMove = false;
             selected = {r,c};
             legalForSelected = legalMovesForSquare(state, r, c);
             e.dataTransfer?.setData('text/plain', `${r},${c}`);
@@ -495,7 +497,8 @@
           });
           img.addEventListener('dragend', () => {
             img.classList.remove('dragging');
-            render();
+            // only re-render if no move happened (a move already rendered)
+            if (!dragDidMove && !suppressClick) render();
           });
           sq.appendChild(img);
         }
@@ -514,9 +517,12 @@
           const move = legalForSelected.find(m => m.to.r === r && m.to.c === c);
           if (move) {
             suppressClick = true;
+            dragDidMove = true;
             setTimeout(() => { suppressClick = false; }, 0);
             if (move.promotion) { pendingPromotion = move; openPromoModal(); render(); return; }
             playMove(move);
+          } else {
+            dragDidMove = false;
           }
         });
 
@@ -727,7 +733,7 @@
       else if (status.type === 'check') playSound('check');
       else playSound(wasCapture ? 'capture' : 'move');
       render();
-    }, 180);
+    }, 320);
   }
 
   const promoModal = document.getElementById('promoModal');
