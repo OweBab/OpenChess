@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="OpenChess — play chess in your browser. Free, no sign-up, no install." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>OpenChess</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <p class="brand"><span class="brand-mark">♞</span> OpenChess</p>
+        <p class="tag">Play chess in your browser. Free. No sign-up.</p>
+      </div>
+      <div class="top-actions">
+        <button id="flipBtn" class="ghost" type="button">Flip board</button>
+        <button id="resetBtn" class="ghost" type="button">New game</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="board-panel">
+        <div class="status-row">
+          <p id="status" class="status">White to move</p>
+          <p id="modeLabel" class="mode-label">Mode: Play a friend</p>
+        </div>
+        <div class="board-wrap">
+          <div id="board" class="board" aria-label="Chess board" role="grid"></div>
+        </div>
+        <p class="hint">Click a piece, then click a square. Legal moves are highlighted.</p>
+      </section>
+
+      <aside class="side">
+        <div class="card">
+          <h2 class="card-title">Game</h2>
+          <label class="field">
+            <span>Mode</span>
+            <select id="modeSelect">
+              <option value="local">Play a friend (same device)</option>
+              <option value="ai-white">Play vs computer (you are White)</option>
+              <option value="ai-black">Play vs computer (you are Black)</option>
+            </select>
+          </label>
+          <label class="field" id="difficultyWrap">
+            <span>Computer level</span>
+            <select id="difficultySelect">
+              <option value="1">Easy</option>
+              <option value="2" selected>Normal</option>
+              <option value="3">Hard</option>
+            </select>
+          </label>
+          <div class="button-row">
+            <button id="undoBtn" class="secondary" type="button">Undo</button>
+            <button id="copyFenBtn" class="secondary" type="button">Copy FEN</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Moves</h2>
+            <span id="moveCount" class="muted">0 moves</span>
+          </div>
+          <ol id="moveList" class="move-list" aria-live="polite"></ol>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Captured</h2>
+          <div class="captured">
+            <div>
+              <p class="muted small">By White</p>
+              <p id="capturedByWhite" class="captured-pieces">—</p>
+            </div>
+            <div>
+              <p class="muted small">By Black</p>
+              <p id="capturedByBlack" class="captured-pieces">—</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <p>OpenChess runs entirely in your browser. No account, no server, no tracking.</p>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
