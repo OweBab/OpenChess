@@ -850,8 +850,6 @@
     if (!fromSq || !toSq) return;
     const img = fromSq.querySelector('img');
     if (!img) return;
-    // compute delta
-    const boardRect = cinematicBoard.getBoundingClientRect();
     const fromRect = fromSq.getBoundingClientRect();
     const toRect = toSq.getBoundingClientRect();
     const mx = ((toRect.left - fromRect.left) / fromRect.width) * 100;
@@ -861,10 +859,14 @@
     img.classList.add('cpiece-move');
     fromSq.classList.add('glow');
     cLater(() => {
+      // place a clean piece on the target first, then remove the animated original
       toSq.innerHTML = '';
-      img.classList.remove('cpiece-move');
-      img.style.removeProperty('--mx'); img.style.removeProperty('--my');
-      toSq.appendChild(img);
+      const landed = document.createElement('img');
+      landed.src = img.src;
+      landed.alt = img.alt;
+      landed.draggable = false;
+      toSq.appendChild(landed);
+      img.remove();
       toSq.classList.add('glow');
     }, 700);
   }
