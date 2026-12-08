@@ -133,6 +133,8 @@
   let positionNotes = loadNotes();
   let startupScenePref = 'random';
 
+  function sqKey(r,c){ return r+','+c; }
+  function parseSqKey(k){ const [r,c]=k.split(',').map(Number); return {r,c}; }
   function loadStats(){ try { return JSON.parse(localStorage.getItem('openchess-stats')||'null') || {wins:0,losses:0,draws:0,games:0,totalMoves:0,openings:{},ratingHistory:[1200]}; } catch { return {wins:0,losses:0,draws:0,games:0,totalMoves:0,openings:{},ratingHistory:[1200]}; } }
   function saveStats(){ try { localStorage.setItem('openchess-stats', JSON.stringify(stats)); } catch {} }
   function loadPuzzleState(){ try { return JSON.parse(localStorage.getItem('openchess-puzzle')||'null') || {streak:0,lastDay:null,solvedDay:null}; } catch { return {streak:0,lastDay:null,solvedDay:null}; } }
