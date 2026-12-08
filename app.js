@@ -1,7 +1,7 @@
 (() => {
   const PIECES = {
-    wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
-    bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟',
+    wK: 'assets/pieces/wK.svg', wQ: 'assets/pieces/wQ.svg', wR: 'assets/pieces/wR.svg', wB: 'assets/pieces/wB.svg', wN: 'assets/pieces/wN.svg', wP: 'assets/pieces/wP.svg',
+    bK: 'assets/pieces/bK.svg', bQ: 'assets/pieces/bQ.svg', bR: 'assets/pieces/bR.svg', bB: 'assets/pieces/bB.svg', bN: 'assets/pieces/bN.svg', bP: 'assets/pieces/bP.svg',
   };
   const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
 
@@ -451,10 +451,12 @@
         }
 
         if (piece) {
-          const span = document.createElement('span');
-          span.className = 'piece';
-          span.textContent = PIECES[piece];
-          sq.appendChild(span);
+          const img = document.createElement('img');
+          img.className = 'piece';
+          img.src = PIECES[piece];
+          img.alt = piece;
+          img.draggable = false;
+          sq.appendChild(img);
         }
 
         sq.addEventListener('click', () => onSquareClick(r, c));
@@ -474,8 +476,20 @@
     moveListEl.scrollTop = moveListEl.scrollHeight;
     moveCountEl.textContent = `${state.moves.length} move${state.moves.length === 1 ? '' : 's'}`;
 
-    capturedByWhiteEl.textContent = state.capturedByWhite.length ? state.capturedByWhite.map(p => PIECES[p]).join(' ') : '—';
-    capturedByBlackEl.textContent = state.capturedByBlack.length ? state.capturedByBlack.map(p => PIECES[p]).join(' ') : '—';
+    const renderCaptured = (el, pieces) => {
+      el.innerHTML = '';
+      if (!pieces.length) { el.textContent = '—'; return; }
+      pieces.forEach((p) => {
+        const img = document.createElement('img');
+        img.src = PIECES[p];
+        img.alt = p;
+        img.className = 'captured-img';
+        img.draggable = false;
+        el.appendChild(img);
+      });
+    };
+    renderCaptured(capturedByWhiteEl, state.capturedByWhite);
+    renderCaptured(capturedByBlackEl, state.capturedByBlack);
   }
 
   function onSquareClick(r,c) {
