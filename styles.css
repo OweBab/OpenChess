@@ -77,13 +77,15 @@ body {
 .board-wrap { width: 100%; max-width: 720px; }
 .board {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
   width: 100%;
-  aspect-ratio: 1;
-  border: 1px solid #7a8770;
+  aspect-ratio: 1 / 1;
+  border: 6px solid #5f6f57;
   border-radius: 4px;
   overflow: hidden;
   user-select: none;
+  background: #5f6f57;
 }
 .square {
   position: relative;
@@ -93,7 +95,13 @@ body {
   cursor: pointer;
   line-height: 1;
   padding: 0;
+  margin: 0;
   border: none;
+  min-width: 0;
+  min-height: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
 }
 .square.light { background: var(--light-square); }
 .square.dark { background: var(--dark-square); }
