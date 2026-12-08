@@ -29,6 +29,8 @@
   let pendingPromotion = null;
   let animateTo = null;
   let animateCapture = false;
+  let suppressClick = false;
+  let hintMove = null;
 
   function createInitialState() {
     return {
@@ -430,6 +432,8 @@
         if (state.lastMove && (state.lastMove.to.r === r && state.lastMove.to.c === c)) sq.classList.add('last-move', 'last-to');
         if (kingInCheck && kingInCheck.r === r && kingInCheck.c === c) sq.classList.add('in-check');
         if (animateTo && animateTo.r === r && animateTo.c === c && animateCapture) sq.classList.add('capture-hit');
+        if (hintMove && hintMove.from.r === r && hintMove.from.c === c) sq.classList.add('hint-from');
+        if (hintMove && hintMove.to.r === r && hintMove.to.c === c) sq.classList.add('hint-to');
 
         // coordinates
         const showRank = vc === 0;
@@ -466,9 +470,55 @@
           img.className = 'piece' + (animateTo && animateTo.r === r && animateTo.c === c ? ' just-moved' : '');
           img.src = PIECES[piece];
           img.alt = piece;
-          img.draggable = false;
+          const canDrag = !state.gameOver && !isAiTurn() && !pendingPromotion && colorOf(piece) === state.turn;
+          img.draggable = canDrag;
+          img.addEventListener('dragstart', (e) => {
+            if (!canDrag) { e.preventDefault(); return; }
+            hintMove = null;
+            selected = {r,c};
+            legalForSelected = legalMovesForSquare(state, r, c);
+            e.dataTransfer?.setData('text/plain', `${r},${c}`);
+            if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+            img.classList.add('dragging');
+            // show highlights without rebuilding DOM (rebuild breaks drag)
+            boardEl.querySelectorAll('.square').forEach(el => el.classList.remove('selected','drag-over'));
+            sq.classList.add('selected');
+            boardEl.querySelectorAll('.dot,.capture-ring').forEach(el => el.remove());
+            for (const m of legalForSelected) {
+              const target = boardEl.querySelector('.square[data-r="'+m.to.r+'"][data-c="'+m.to.c+'"]');
+              if (!target) continue;
+              const hasPiece = !!state.board[m.to.r][m.to.c];
+              const mark = document.createElement('span');
+              mark.className = hasPiece ? 'capture-ring' : 'dot';
+              target.appendChild(mark);
+            }
+          });
+          img.addEventListener('dragend', () => {
+            img.classList.remove('dragging');
+            render();
+          });
           sq.appendChild(img);
         }
+
+        sq.addEventListener('dragover', (e) => {
+          if (legalForSelected.some(m => m.to.r === r && m.to.c === c)) {
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            sq.classList.add('drag-over');
+          }
+        });
+        sq.addEventListener('dragleave', () => sq.classList.remove('drag-over'));
+        sq.addEventListener('drop', (e) => {
+          e.preventDefault();
+          sq.classList.remove('drag-over');
+          const move = legalForSelected.find(m => m.to.r === r && m.to.c === c);
+          if (move) {
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 0);
+            if (move.promotion) { pendingPromotion = move; openPromoModal(); render(); return; }
+            playMove(move);
+          }
+        });
 
         sq.addEventListener('click', () => onSquareClick(r, c));
         boardEl.appendChild(sq);
@@ -518,6 +568,7 @@
 
     animateTo = null;
     animateCapture = false;
+    saveGame();
   }
 
   function applyTheme() {
@@ -540,6 +591,60 @@
     } catch {}
   }
 
+  const SAVE_KEY = 'openchess-save-v1';
+  function saveGame() {
+    try {
+      const data = {
+        version: 1,
+        state,
+        historyStack,
+        mode: modeSelect.value,
+        difficulty: difficultySelect.value,
+        theme: themeSelect.value,
+        sound: soundToggle.checked,
+        flipped
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch {}
+  }
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data || data.version !== 1 || !data.state || !data.state.board) return false;
+      // basic shape validation
+      if (!Array.isArray(data.state.board) || data.state.board.length !== 8) return false;
+      state = data.state;
+      historyStack = Array.isArray(data.historyStack) ? data.historyStack : [];
+      if (typeof data.mode === 'string') modeSelect.value = data.mode;
+      if (typeof data.difficulty === 'string') difficultySelect.value = data.difficulty;
+      if (typeof data.theme === 'string') themeSelect.value = data.theme;
+      if (typeof data.sound === 'boolean') soundToggle.checked = data.sound;
+      if (typeof data.flipped === 'boolean') flipped = data.flipped;
+      selected = null; legalForSelected = []; pendingPromotion = null; hintMove = null; animateTo = null; animateCapture = false;
+      return true;
+    } catch { return false; }
+  }
+
+  function suggestMove() {
+    const moves = allLegalMoves(state, state.turn);
+    if (moves.length === 0) return null;
+    // use a stronger fixed depth for hints
+    const depth = 3;
+    const maximizing = state.turn === 'w';
+    let bestMove = moves[0];
+    let bestScore = maximizing ? -Infinity : Infinity;
+    for (const m of moves) {
+      const score = minimax(makeMove(state, m), depth - 1, -Infinity, Infinity, !maximizing);
+      if (maximizing ? score > bestScore : score < bestScore) {
+        bestScore = score;
+        bestMove = m;
+      }
+    }
+    return bestMove;
+  }
+
   function materialBalance(s) {
     let score = 0;
     const vals = { p:1, n:3, b:3, r:5, q:9, k:0 };
@@ -553,6 +658,7 @@
   }
 
   function onSquareClick(r,c) {
+    if (suppressClick) { suppressClick = false; return; }
     if (state.gameOver) return;
     if (isAiTurn()) return;
     if (pendingPromotion) return;
@@ -583,6 +689,7 @@
   }
 
   function playMove(move) {
+    hintMove = null;
     historyStack.push(cloneState(state));
     const wasCapture = !!(move.capture || move.enPassant);
     state = makeMove(state, move);
@@ -606,6 +713,7 @@
     setTimeout(() => {
       const move = pickAiMove(state);
       if (!move) return;
+      hintMove = null;
       historyStack.push(cloneState(state));
       state = makeMove(state, move);
       const status = gameStatus(state);
@@ -640,6 +748,7 @@
   });
 
   function resetGame() {
+    hintMove = null;
     state = createInitialState();
     selected = null;
     legalForSelected = [];
@@ -653,6 +762,12 @@
 
   document.getElementById('resetBtn').addEventListener('click', resetGame);
   document.getElementById('flipBtn').addEventListener('click', () => { flipped = !flipped; render(); });
+  document.getElementById('hintBtn').addEventListener('click', () => {
+    if (state.gameOver || isAiTurn() || pendingPromotion) return;
+    hintMove = suggestMove();
+    if (!hintMove) { statusEl.textContent = 'No hint available.'; return; }
+    render();
+  });
   document.getElementById('undoBtn').addEventListener('click', () => {
     if (historyStack.length === 0) return;
     // If playing vs AI, undo two plies when possible so it's the human's turn again
@@ -665,6 +780,7 @@
     selected = null;
     legalForSelected = [];
     animateTo = null;
+    hintMove = null;
     render();
   });
   document.getElementById('copyFenBtn').addEventListener('click', async () => {
@@ -686,7 +802,7 @@
     const loaded = loadFEN(fen);
     if (!loaded) { statusEl.textContent = 'Invalid FEN.'; return; }
     state = loaded;
-    selected = null; legalForSelected = []; historyStack = []; pendingPromotion = null;
+    selected = null; legalForSelected = []; historyStack = []; pendingPromotion = null; hintMove = null; animateTo = null; animateCapture = false;
     render();
     maybeAiMove();
   });
