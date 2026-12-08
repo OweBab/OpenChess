@@ -12,6 +12,7 @@
   const moveCountEl = document.getElementById('moveCount');
   const capturedByWhiteEl = document.getElementById('capturedByWhite');
   const capturedByBlackEl = document.getElementById('capturedByBlack');
+  const materialEl = document.getElementById('material');
   const modeSelect = document.getElementById('modeSelect');
   const difficultySelect = document.getElementById('difficultySelect');
   const difficultyWrap = document.getElementById('difficultyWrap');
@@ -21,6 +22,7 @@
   let legalForSelected = [];
   let flipped = false;
   let historyStack = []; // for undo
+  let pendingPromotion = null;
 
   function createInitialState() {
     return {
@@ -398,6 +400,7 @@
     else if (status.type === 'check') text = `${state.turn === 'w' ? 'White' : 'Black'} to move (check)`;
     else text = `${state.turn === 'w' ? 'White' : 'Black'} to move`;
     statusEl.textContent = text;
+    statusEl.style.color = status.type === 'checkmate' ? '#b54a3c' : status.type === 'check' ? '#b45309' : '';
 
     modeLabelEl.textContent = modeSelect.value === 'local' ? 'Mode: Play a friend' : `Mode: vs Computer (${modeSelect.value === 'ai-white' ? 'you play White' : 'you play Black'})`;
     difficultyWrap.style.display = modeSelect.value === 'local' ? 'none' : 'flex';
@@ -490,17 +493,38 @@
     };
     renderCaptured(capturedByWhiteEl, state.capturedByWhite);
     renderCaptured(capturedByBlackEl, state.capturedByBlack);
+
+    const mat = materialBalance(state);
+    materialEl.textContent = mat === 0 ? 'Even' : (mat > 0 ? `White +${mat}` : `Black +${Math.abs(mat)}`);
+  }
+
+  function materialBalance(s) {
+    let score = 0;
+    const vals = { p:1, n:3, b:3, r:5, q:9, k:0 };
+    for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
+      const p = s.board[r][c];
+      if (!p) continue;
+      const v = vals[typeOf(p)] || 0;
+      score += colorOf(p) === 'w' ? v : -v;
+    }
+    return score;
   }
 
   function onSquareClick(r,c) {
     if (state.gameOver) return;
     if (isAiTurn()) return;
+    if (pendingPromotion) return;
 
     const piece = state.board[r][c];
     // if clicking a legal destination
     if (selected) {
       const move = legalForSelected.find(m => m.to.r === r && m.to.c === c);
       if (move) {
+        if (move.promotion) {
+          pendingPromotion = move;
+          openPromoModal();
+          return;
+        }
         playMove(move);
         return;
       }
@@ -544,11 +568,30 @@
     }, 180);
   }
 
+  const promoModal = document.getElementById('promoModal');
+  function openPromoModal() { promoModal.classList.add('show'); promoModal.setAttribute('aria-hidden', 'false'); }
+  function closePromoModal() { promoModal.classList.remove('show'); promoModal.setAttribute('aria-hidden', 'true'); }
+  promoModal.querySelectorAll('[data-piece]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!pendingPromotion) return;
+      const piece = btn.getAttribute('data-piece') || 'q';
+      const move = { ...pendingPromotion, promotion: piece };
+      pendingPromotion = null;
+      closePromoModal();
+      playMove(move);
+    });
+  });
+  promoModal.addEventListener('click', (e) => {
+    if (e.target === promoModal) { pendingPromotion = null; closePromoModal(); selected = null; legalForSelected = []; render(); }
+  });
+
   function resetGame() {
     state = createInitialState();
     selected = null;
     legalForSelected = [];
     historyStack = [];
+    pendingPromotion = null;
+    closePromoModal();
     render();
     // if mode is ai-black, computer (white) should move first
     maybeAiMove();
@@ -575,7 +618,86 @@
     catch { window.prompt('Copy FEN:', fen); }
   });
 
+  document.getElementById('copyPgnBtn').addEventListener('click', async () => {
+    const pgn = toPGN(state);
+    try { await navigator.clipboard.writeText(pgn); statusEl.textContent = 'PGN copied.'; setTimeout(render, 1000); }
+    catch { window.prompt('Copy PGN:', pgn); }
+  });
+
+  document.getElementById('fenInput').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const fen = e.currentTarget.value.trim();
+    if (!fen) return;
+    const loaded = loadFEN(fen);
+    if (!loaded) { statusEl.textContent = 'Invalid FEN.'; return; }
+    state = loaded;
+    selected = null; legalForSelected = []; historyStack = []; pendingPromotion = null;
+    render();
+    maybeAiMove();
+  });
+
   modeSelect.addEventListener('change', () => { resetGame(); });
+
+  function toPGN(s) {
+    let out = [];
+    for (let i = 0; i < s.moves.length; i += 2) {
+      const n = Math.floor(i/2) + 1;
+      const w = s.moves[i] || '';
+      const b = s.moves[i+1] || '';
+      out.push(b ? `${n}. ${w} ${b}` : `${n}. ${w}`);
+    }
+    const status = gameStatus(s);
+    if (status.type === 'checkmate') out.push(status.winner === 'w' ? '1-0' : '0-1');
+    else if (status.type === 'stalemate') out.push('1/2-1/2');
+    return out.join(' ');
+  }
+
+  function loadFEN(fen) {
+    try {
+      const parts = fen.trim().split(/\s+/);
+      const rows = parts[0].split('/');
+      if (rows.length !== 8) return null;
+      const board = rows.map((row) => {
+        const out = [];
+        for (const ch of row) {
+          if (/\d/.test(ch)) { for (let i=0;i<Number(ch);i++) out.push(null); }
+          else {
+            const color = ch === ch.toUpperCase() ? 'w' : 'b';
+            const type = ch.toLowerCase();
+            const map = {k:'K',q:'Q',r:'R',b:'B',n:'N',p:'P'};
+            if (!map[type]) return null;
+            out.push(color + map[type]);
+          }
+        }
+        return out.length === 8 ? out : null;
+      });
+      if (board.some(r => !r)) return null;
+      const turn = parts[1] === 'b' ? 'b' : 'w';
+      const cast = parts[2] || '-';
+      const ep = parts[3] && parts[3] !== '-' ? parts[3] : null;
+      const half = Number(parts[4] || 0);
+      const full = Number(parts[5] || 1);
+      let enPassant = null;
+      if (ep && /^[a-h][36]$/.test(ep)) {
+        const c = 'abcdefgh'.indexOf(ep[0]);
+        const r = 8 - Number(ep[1]);
+        enPassant = {r,c};
+      }
+      return {
+        board,
+        turn,
+        castling: { wK: cast.includes('K'), wQ: cast.includes('Q'), bK: cast.includes('k'), bQ: cast.includes('q') },
+        enPassant,
+        halfmove: Number.isFinite(half) ? half : 0,
+        fullmove: Number.isFinite(full) ? full : 1,
+        moves: [],
+        capturedByWhite: [],
+        capturedByBlack: [],
+        lastMove: null,
+        gameOver: null,
+      };
+    } catch { return null; }
+  }
 
   function toFEN(s) {
     let rows = [];

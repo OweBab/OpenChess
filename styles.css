@@ -208,3 +208,15 @@ select {
   .coord { font-size: 9px; }
   .capture-ring { border-width: 4px; inset: 8%; }
 }
+.modal { position: fixed; inset: 0; background: rgba(31,31,29,0.28); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+.modal.show { display: flex; }
+.modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; min-width: min(420px, 100%); }
+.modal-title { margin: 0 0 14px; font-weight: 600; font-size: 1rem; }
+.promo-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.promo-btn { padding: 12px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); color: var(--text); font: inherit; cursor: pointer; }
+.promo-btn:hover { border-color: #b9b7b0; background: #fff; }
+@media (max-width: 640px) { .promo-options { grid-template-columns: repeat(2,1fr); } }
+.text-input { font-family: inherit; font-size: 0.9rem; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); width: 100%; }
+.text-input:focus { outline: 2px solid rgba(47,107,79,0.2); border-color: #9fb3a5; }
+.status { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.status.good { color: var(--accent); }

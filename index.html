@@ -58,7 +58,12 @@
           <div class="button-row">
             <button id="undoBtn" class="secondary" type="button">Undo</button>
             <button id="copyFenBtn" class="secondary" type="button">Copy FEN</button>
+            <button id="copyPgnBtn" class="secondary" type="button">Copy PGN</button>
           </div>
+          <label class="field" style="margin-top:14px;">
+            <span>Load position (FEN)</span>
+            <input id="fenInput" class="text-input" type="text" placeholder="Paste FEN and press Enter" />
+          </label>
         </div>
 
         <div class="card">
@@ -70,7 +75,10 @@
         </div>
 
         <div class="card">
-          <h2 class="card-title">Captured</h2>
+          <div class="card-head">
+            <h2 class="card-title">Captured</h2>
+            <span id="material" class="muted small"></span>
+          </div>
           <div class="captured">
             <div>
               <p class="muted small">By White</p>
@@ -89,6 +97,19 @@
       <p>OpenChess runs entirely in your browser. No account, no server, no tracking.</p>
     </footer>
   </div>
+
+  <div id="promoModal" class="modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Choose promotion piece">
+      <p class="modal-title">Promote pawn</p>
+      <div class="promo-options">
+        <button type="button" class="promo-btn" data-piece="q">Queen</button>
+        <button type="button" class="promo-btn" data-piece="r">Rook</button>
+        <button type="button" class="promo-btn" data-piece="b">Bishop</button>
+        <button type="button" class="promo-btn" data-piece="n">Knight</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
