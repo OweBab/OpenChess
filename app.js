@@ -23,6 +23,7 @@
   let flipped = false;
   let historyStack = []; // for undo
   let pendingPromotion = null;
+  let animateTo = null;
 
   function createInitialState() {
     return {
@@ -455,7 +456,7 @@
 
         if (piece) {
           const img = document.createElement('img');
-          img.className = 'piece';
+          img.className = 'piece' + (animateTo && animateTo.r === r && animateTo.c === c ? ' just-moved' : '');
           img.src = PIECES[piece];
           img.alt = piece;
           img.draggable = false;
@@ -496,6 +497,8 @@
 
     const mat = materialBalance(state);
     materialEl.textContent = mat === 0 ? 'Even' : (mat > 0 ? `White +${mat}` : `Black +${Math.abs(mat)}`);
+
+    animateTo = null;
   }
 
   function materialBalance(s) {
@@ -547,6 +550,7 @@
     if (status.type === 'checkmate' || status.type === 'stalemate') state.gameOver = status;
     selected = null;
     legalForSelected = [];
+    animateTo = { r: move.to.r, c: move.to.c };
     render();
     maybeAiMove();
   }
@@ -564,6 +568,7 @@
       if (status.type === 'checkmate' || status.type === 'stalemate') state.gameOver = status;
       selected = null;
       legalForSelected = [];
+      animateTo = { r: move.to.r, c: move.to.c };
       render();
     }, 180);
   }
@@ -610,6 +615,7 @@
     }
     selected = null;
     legalForSelected = [];
+    animateTo = null;
     render();
   });
   document.getElementById('copyFenBtn').addEventListener('click', async () => {

@@ -220,3 +220,32 @@ select {
 .text-input:focus { outline: 2px solid rgba(47,107,79,0.2); border-color: #9fb3a5; }
 .status { margin: 0; font-size: 1.1rem; font-weight: 600; }
 .status.good { color: var(--accent); }
+@keyframes pieceDrop {
+  0% { transform: translateY(-14%) scale(0.92); opacity: 0.7; }
+  60% { transform: translateY(2%) scale(1.03); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes popIn {
+  0% { transform: scale(0.4); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fadeSlide {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseRing {
+  0% { box-shadow: inset 0 0 0 999px rgba(181, 74, 60, 0.18); }
+  50% { box-shadow: inset 0 0 0 999px rgba(181, 74, 60, 0.42); }
+  100% { box-shadow: inset 0 0 0 999px rgba(181, 74, 60, 0.18); }
+}
+.piece.just-moved { animation: pieceDrop 180ms ease-out; }
+.dot { animation: popIn 120ms ease-out; }
+.capture-ring { animation: popIn 120ms ease-out; }
+.square.selected .piece { transform: translateY(-4px) scale(1.04); transition: transform 120ms ease; }
+.piece { transition: transform 120ms ease; }
+.square.in-check { animation: pulseRing 900ms ease-in-out infinite; }
+.modal.show .modal-card { animation: fadeSlide 160ms ease-out; }
+.card { animation: fadeSlide 220ms ease-out; }
+.board { transition: box-shadow 180ms ease; }
+.board:hover { box-shadow: 0 8px 24px rgba(31,31,29,0.08); }
+.move-list li { animation: fadeSlide 140ms ease-out; }
