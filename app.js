@@ -14,6 +14,9 @@
   const capturedByBlackEl = document.getElementById('capturedByBlack');
   const materialEl = document.getElementById('material');
   const gameBannerEl = document.getElementById('gameBanner');
+  const themeSelect = document.getElementById('themeSelect');
+  const soundToggle = document.getElementById('soundToggle');
+  let audioCtx = null;
   const modeSelect = document.getElementById('modeSelect');
   const difficultySelect = document.getElementById('difficultySelect');
   const difficultyWrap = document.getElementById('difficultyWrap');
@@ -517,6 +520,26 @@
     animateCapture = false;
   }
 
+  function applyTheme() {
+    boardEl.classList.remove('theme-wood','theme-classic','theme-green','theme-slate');
+    boardEl.classList.add('theme-' + (themeSelect.value || 'wood'));
+  }
+
+  function playSound(type) {
+    if (!soundToggle.checked) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      if (type === 'move') { o.type='sine'; o.frequency.setValueAtTime(220, now); o.frequency.exponentialRampToValueAtTime(160, now+0.08); g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.1); o.start(now); o.stop(now+0.1); }
+      else if (type === 'capture') { o.type='triangle'; o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(90, now+0.12); g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.14); o.start(now); o.stop(now+0.14); }
+      else if (type === 'check') { o.type='square'; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(320, now+0.12); g.gain.setValueAtTime(0.03, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.14); o.start(now); o.stop(now+0.14); }
+      else if (type === 'gameover') { o.type='sine'; o.frequency.setValueAtTime(440, now); o.frequency.setValueAtTime(330, now+0.12); o.frequency.setValueAtTime(262, now+0.24); g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.4); o.start(now); o.stop(now+0.4); }
+    } catch {}
+  }
+
   function materialBalance(s) {
     let score = 0;
     const vals = { p:1, n:3, b:3, r:5, q:9, k:0 };
@@ -569,6 +592,9 @@
     legalForSelected = [];
     animateTo = { r: move.to.r, c: move.to.c };
     animateCapture = wasCapture;
+    if (state.gameOver) playSound('gameover');
+    else if (status.type === 'check') playSound('check');
+    else playSound(wasCapture ? 'capture' : 'move');
     render();
     maybeAiMove();
   }
@@ -588,6 +614,10 @@
       legalForSelected = [];
       animateTo = { r: move.to.r, c: move.to.c };
       animateCapture = !!(move.capture || move.enPassant);
+      const wasCapture = !!(move.capture || move.enPassant);
+      if (state.gameOver) playSound('gameover');
+      else if (status.type === 'check') playSound('check');
+      else playSound(wasCapture ? 'capture' : 'move');
       render();
     }, 180);
   }
@@ -662,6 +692,7 @@
   });
 
   modeSelect.addEventListener('change', () => { resetGame(); });
+  themeSelect.addEventListener('change', applyTheme);
 
   function toPGN(s) {
     let out = [];

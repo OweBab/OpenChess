@@ -320,3 +320,9 @@ select {
 .board-wrap { animation: boardIn 260ms ease-out; }
 
 .status { transition: color 160ms ease, transform 160ms ease; }
+.check-field { display:flex; align-items:center; gap:10px; margin-bottom:14px; font-size:0.9rem; color:var(--muted); }
+.check-field input { width:16px; height:16px; accent-color: var(--accent); }
+.board.theme-classic { --light-square:#f0d9b5; --dark-square:#b58863; border-color:#7a5a42; background:#7a5a42; }
+.board.theme-green { --light-square:#eeeed2; --dark-square:#769656; border-color:#4f6a3a; background:#4f6a3a; }
+.board.theme-slate { --light-square:#d7dbe2; --dark-square:#7a8796; border-color:#4f5966; background:#4f5966; }
+.board.theme-wood { --light-square:#f0dcc4; --dark-square:#b58863; border-color:#6b4f3a; background:#6b4f3a; }
